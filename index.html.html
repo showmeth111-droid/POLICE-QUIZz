@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실무역량평가 모의고사 (40문항 / 20분 제한)</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            padding-bottom: 80px; /* 푸터 공간 확보 */
+        }
+        .header-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #002855;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #002855;
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+        .timer-badge {
+            background-color: #d90429;
+            color: white;
+            padding: 10px 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .progress-bar {
+            text-align: right;
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .question-box {
+            font-size: 17.5px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: #1a202c;
+            background-color: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border-left: 6px solid #002855;
+        }
+        .type-badge {
+            display: inline-block;
+            background-color: #e2e8f0;
+            color: #4a5568;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-weight: normal;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            padding: 15px 20px;
+            font-size: 15.5px;
+            text-align: left;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            line-height: 1.4;
+        }
+        .option-btn:hover {
+            background: #f1f5f9;
+            border-color: #64748b;
+        }
+        .option-btn.selected {
+            background-color: #e0f2fe !important;
+            border-color: #0284c7 !important;
+            color: #0369a1;
+            font-weight: bold;
+        }
+        .option-btn.correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46;
+            font-weight: bold;
+        }
+        .option-btn.wrong {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+        .result-panel {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            line-height: 1.6;
+        }
+        .result-panel.correct-style {
+            background-color: #f0fff4;
+            border: 1px solid #c6f6d5;
+            border-left: 6px solid #38a169;
+        }
+        .result-panel.wrong-style {
+            background-color: #fffbec;
+            border: 1px solid #fde68a;
+            border-left: 6px solid #f59e0b;
+        }
+        .nav-btns {
+            margin-top: 35px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .nav-btn {
+            padding: 12px 30px;
+            font-size: 15px;
+            font-weight: bold;
+            background-color: #002855;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover {
+            background-color: #001835;
+        }
+        .nav-btn:disabled {
+            background-color: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+        .score-screen {
+            text-align: center;
+            display: none;
+            padding: 40px 20px;
+        }
+        .score-num {
+            font-size: 48px;
+            font-weight: bold;
+            color: #d90429;
+            margin: 20px 0;
+        }
+        .review-box {
+            text-align: left;
+            margin-top: 40px;
+            border-top: 2px solid #cbd5e1;
+            padding-top: 30px;
+        }
+        .review-item {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        /* 지정 소속관서 고정 푸터 스타일 */
+        .fixed-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            padding: 15px 0;
+            font-size: 15px;
+            font-weight: bold;
+            color: #002855;
+            letter-spacing: 0.5px;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-section">
+        <div class="header-box">
+            <h1>실무역량평가 모의고사</h1>
+            <div class="timer-badge" id="timer-display">20:00</div>
+        </div>
+        <div class="progress-bar" id="progress">문제 1 / 40</div>
+        
+        <div class="question-box">
+            <div class="type-badge" id="type-text">과목 유형</div>
+            <div id="question-text">문제가 로드되는 중입니다...</div>
+        </div>
+        
+        <div class="options" id="options-container"></div>
+        
+        <div class="result-panel" id="result-panel">
+            <strong id="result-title">정답 여부</strong>
+            <div style="font-size:14.5px; margin-top:8px;" id="explanation-text">해설 내용</div>
+        </div>
+
+        <div class="nav-btns">
+            <button class="nav-btn" id="prev-btn" onclick="prevQuestion()" disabled>이전 서류</button>
+            <button class="nav-btn" id="submit-btn" onclick="finishQuiz()" style="background-color: #6c757d;">답안지 최종 제출</button>
+            <button class="nav-btn" id="next-btn" onclick="nextQuestion()">다음 서류</button>
+        </div>
+    </div>
+
+    <div class="score-screen" id="score-section">
+        <h1>평가 종료 (정기 모의고사 결과)</h1>
+        <div class="score-num" id="score-num">00점</div>
+        <div style="font-size:18px; line-height:1.6; margin-bottom:30px;" id="score-text">문제를 푸느라 고생하셨습니다.</div>
+        <button class="nav-btn" onclick="location.reload();">새로운 문제지 발급 (실시간 재구축)</button>
+        
+        <div class="review-box" id="review-box">
+            <h2 style="color:#002855;">📌 틀린 문항 및 전 심사 해설 교차 검토</h2>
+            <div id="review-list"></div>
+        </div>
+    </div>
+
+    <!-- 관서명 소속 고정 푸터 -->
+    <div class="fixed-footer">부산북부경찰서 범죄예방계</div>
+</div>
+
+<script>
+    const rawQuestionPool = [
+        // 1. 지명수배
+        { cid: 1, t: "지명수배·통보 실무", q: "경찰수사규칙 제45조에 따른 지명수배에 대한 설명으로 가장 적절하지 않은 것은?", a: ["법정형이 사형, 무기 또는 장기 3년 이상의 징역이나 금고에 해당하는 죄를 범했다고 의심할 만한 상당한 이유가 있어 영장이 발부된 자는 지명수배 대상이다.", "영장을 발부받지 않고 지명수배를 할 수 있는 경우는 법 제200조의3제1항에 따른 긴급체포 사유가 있고 수사에 현저한 지장을 초래하는 경우에 한한다.", "영장 없이 지명수배를 한 경우, 지명수배 후 신속히 체포영장을 발부받아야 하며 발부받지 못한 때에는 즉시 지명수배를 해제해야 한다.", "지명통보 대상자 중 지명수배를 할 필요가 있는 경우에는 영장 발부 여부와 상관없이 즉시 지명수배자로 전환할 수 있다."], cor: 3, exp: "지명통보 대상자 중 지명수배를 할 필요가 있어 체포영장 또는 구속영장이 발부된 사람에 한하여 지명수배를 할 수 있습니다." },
+        { cid: 1, t: "지명수배·통보 실무", q: "지명수배자 발견 시 조치 절차에 대한 설명 중 가장 잘못된 것은?", a: ["폴리폰 또는 온라인 수배 조회를 통해 수배사실, 수배관서, 죄명 및 유효일자를 확인한다.", "체포영장을 소지하지 않은 경우에도 긴급하게 필요하면 영장이 발부되었음을 고지하고 체포할 수 있다.", "체포 시에는 죄명, 체포구속영장 발부 사실과 함께 미란다 원칙을 고지해야 한다.", "영장을 소지하지 않고 체포한 경우, 인치 후에도 영장 원칙에 따라 반드시 검찰 등 타기관을 방문하여 원본을 먼저 확보한 뒤 제시해야만 효력이 있다."], cor: 3, exp: "영장을 소지하지 않고 체포한 경우 사후에 지체 없이 영장을 제시해야 하며, 실무적으로 KICS 등에서 출력한 사본을 우선 제시하고 사본교부확인서를 받아야 합니다." },
+        { cid: 1, t: "지명수배·통보 실무", q: "KICS(형사사법정보시스템)를 통한 기소중지사건 접수 및 영장 출력 요령으로 옳지 않은 것은?", a: ["KICS 메뉴에서 [접수/배당] -> [접수] -> [지역경찰 사건] 순으로 진입한다.", "'수사중지(기소중지사건접수)' 탭을 클릭하여 관서와 사건번호를 입력하고 검색한다.", "KICS에 영장 사본이 없는 경우에는 해당 수배 담당부서에 연락하여 FAX로 영장을 수신받아야 한다.", "타기관(검찰, 해경 등) 수배의 경우에도 반드시 KICS 내 '지역경찰 사건' 메뉴를 통해서만 영장 사본을 출력하고 서류를 작성해야 한다."], cor: 3, exp: "타기관(검찰, 해경, 노동청 등) 수배의 경우에는 KICS가 아닌 오프라인(일반서식)으로 서류를 작성하며, 영장은 해당 관서에 연락해 팩스로 받아야 합니다." },
+        
+        // 2. 지명통보
+        { cid: 2, t: "지명수배·통보 실무", q: "지명통보가 여러 건이거나 다른 수배와 경합하는 경우의 처리 방법 중 잘못된 것은?", a: ["지명통보가 1건인 경우에만 폴리폰을 이용한 통지서 발부가 가능하다.", "지명통보 외에 지명수배(A)가 같이 있는 경우 폴리폰으로 발부할 수 없다.", "지명통보가 여러 건인 경우에도 폴리폰(PDA)의 일괄 발부 기능을 이용해 한 번에 모든 통지서들을 처리할 수 있다.", "지명통보가 여러 건이면 KICS에서 각 건마다 기소중지 사건접수하여 각각 서류를 작성해야 한다."], cor: 2, exp: "지명통보가 여러 건인 경우에는 폴리폰(PDA) 발부가 불가능하므로 KICS에서 건별 기소중지 사건접수를 실행해 각각 수기 작성하여야 합니다." },
+        { cid: 2, t: "지명수배·통보 실무", q: "타기관(검찰 등) 지명통보자 발견 시 조치 요령으로 부적절한 설명은?", a: ["타기관 지명통보자 발견 시에도 사건을 접수하여 '타기관이송종결'로 처리하도록 한다.", "PDA로 통지서를 발부하면 모든 기관의 지명통보 사건이 KICS에 생성되도록 구현되어 있다.", "PDA 발부 후 KICS상에서 서식이 활성화되지 않을 경우 오프라인 서류 작성을 병행해야 한다.", "타기관 수배자는 발견 즉시 무조건 해당 기관으로 신병을 강제 임의동행하여 인계해야만 한다."], cor: 3, exp: "지명통보자는 강제구인 대상자가 아니므로 통지서 발부 및 소재발견보고서 처리를 통해 신병을 강제동행 없이 귀가 및 타기관이송종결 조치합니다." },
+        { cid: 2, t: "지명수배·통보 실무", q: "지명통보자 조치 과정 중 경찰관의 대응으로 잘못된 것은?", a: ["지명통보 사실 통지서 2부를 작성하여 1부는 대상자에게 교부한다.", "대상자가 통지서 서명을 거부하는 경우, 서명을 완료할 때까지 귀가를 불허하고 강제 연행 조치한다.", "서명을 강제할 수 없으므로 거부 시 소재발견보고서에 그 사유를 상세히 기재한다.", "현장 발부가 곤란한 경우 양해를 구하여 사무실로 임의동행하여 발부할 수 있다."], cor: 1, exp: "지명통보자는 서명이나 날인을 강제할 권한이 없으므로, 거부 시 귀가조치하고 그 거부 사유를 서류에 명확히 기재해 보고하면 족합니다." },
+
+        // 3. 경범죄처벌법
+        { cid: 3, t: "경범죄 및 즉결심판", q: "「경범죄 처벌법」상 '거짓신고'를 한 사람에 대한 벌금형의 상한액으로 옳은 것은?", a: ["5만원", "10만원", "20만원", "60만원"], cor: 3, exp: "있지 아니한 범죄나 재해 사실을 관공서에 거짓으로 신고한 사람은 경범죄처벌법 제3조 3항에 따라 60만 원 이하의 벌금, 구류, 과료형에 처해집니다." },
+        { cid: 3, t: "경범죄 및 즉결심판", q: "「경범죄 처벌법 종류」(제3조) 따라 10만원 이하의 벌금, 구류 또는 과료의 형으로 규정되어 있지 않은 항목은?", a: ["물품강매·호객행위", "음주소란 등", "관공서 주취소란", "지속적 괴롭힘"], cor: 2, exp: "관공서 주취소란은 주거불명 여부와 무관하게 현행범 체포도 가능한 고위험 항목으로, 60만 원 이하의 벌금, 구류, 과료 대상입니다." },
+        { cid: 3, t: "경범죄 및 즉결심판", q: "다음 중 음식점에서 처음부터 돈을 지불할 의사 없이 음식을 제공받은 경우의 처리 절차로 옳지 않은 것은?", a: ["처음부터 돈이 없음에도 불구하고, 식당에 들어가 음식을 먹고 요금을 내지 않는 경우 사기죄 법률을 적용할 수 없다.", "먹은 음식이 마음에 들지 않는다고 항의성으로 요금을 지급하지 않는 경우, 대상자가 요금을 납부하도록 설득한다.", "피해자가 처벌을 희망할 경우 경범죄처벌법 상 무전취식 혐의로 즉결심판을 청구할 수 있다.", "폴리폰으로 대상자를 조회하니, 다수의 경범죄 처벌법 위반 이력이 확인된 경우 형사입건을 할 수 있다."], cor: 0, exp: "처음부터 돈을 지불할 의사나 능력이 없이 주인을 기망하여 음식을 취득한 행위는 사기죄가 성립합니다." },
+
+        // 4. 즉결심판
+        { cid: 4, t: "경범죄 및 즉결심판", q: "「즉결심판에 관한 절차법」상 판사가 즉결심판 청구를 기각하는 결정을 한 경우의 후속 조치는?", a: ["경찰서장이 사건을 즉시 종결한다.", "경찰서장이 사건을 관할 지방검찰청 또는 지청의 장에게 송치하여야 한다.", "판사가 직접 통상의 공판절차를 개시한다.", "피고인을 즉시 석방하고 내사 종결한다."], cor: 1, exp: "즉결심판 청구가 판사에 의해 기각되면 경찰서장은 지체 없이 해당 사건을 관할 검찰청(또는 지청)으로 송치하여야 합니다." },
+        { cid: 4, t: "경범죄 및 즉결심판", q: "「즉결절차법」 제7조에 따라 즉결심판으로 유죄를 선고할 때 피고인에게 정식재판을 청구할 수 있는 법정 기간은 며칠입니까?", a: ["10일 이내", "7일 이내", "5일 이내", "3일 이내"], cor: 1, exp: "즉결심판 고지를 받은 피고인 또는 경찰서장은 선고일로부터 7일 이내에 정식재판청구서를 제출할 수 있습니다." },
+        { cid: 4, t: "경범죄 및 즉결심판", q: "다음 중 「즉결심판」에서 선고할 수 있는 형의 종류가 아닌 것은?", a: ["20만원 이하의 벌금", "구류 (1일 이상 30일 미만)", "과료 (2,000원 이상 5만원 미만)", "1년 이하의 자격정지"], cor: 3, exp: "즉결심판을 통해 선고할 수 있는 형의 종류는 법률령상 20만 원 이하의 벌금, 구류, 과료형에 국한됩니다." },
+
+        // 5. 정신질환자 보호
+        { cid: 5, t: "정신질환자 응급입원", q: "「경찰관 직무집행법」 제4조에 따른 '강제 보호조치' 대상자가 아닌 것은?", a: ["술에 취하여 자신이나 타인에게 위해를 끼칠 우려가 있는 사람", "자살을 시도하는 사람", "거동이 수상하여 죄를 범하려 하고 있다고 의심할 만한 상당한 이유가 있는 사람", "정신착란을 일으켜 자신 또는 타인의 생명 등에 위해를 끼칠 우려가 있는 사람"], cor: 2, exp: "거동수상 및 범죄 의심자는 경직법 제3조 불심검문 대상이며, 제4조의 강제 구호(보호조치) 대상자가 아닙니다." },
+        { cid: 5, t: "정신질환자 응급입원", q: "정신질환자가 흉기를 소지하고 있어 장구로 제압 및 수거하였다. 경찰관서 임시보호 시간과 흉기 임시영치 기간 한도로 옳은 것은?", a: ["보호기간 12시간 / 임시영치 7일", "보호기간 24시간 / 임시영치 10일", "보호기간 48시간 / 임시영치 14일", "보호기간 72시간 / 임시영치 30일"], cor: 1, exp: "경직법상 보호조치 연장 한계 시간은 최대 24시간이며, 무기/흉기류의 임시영치 제한 일수는 최대 10일입니다." },
+        { cid: 5, t: "정신질환자 응급입원", q: "현장에서 자·타해 위험은 높으나 급박성이 떨어져 경찰 직권 응급입원이 불가할 때 지자체장 주도로 추진하는 입원 제도는?", a: ["동의입원", "행정입원", "보호의무자 입원", "외래치료지원제도"], cor: 1, exp: "급박성은 없으나 정신질환 치료 및 자·타해 방지가 상당한 고위험군인 경우 시장/군수/구청장 의뢰로 집행하는 제도는 행정입원입니다." },
+
+        // 6. 응급입원
+        { cid: 6, t: "정신질환자 응급입원", q: "'응급입원'의 강제 보호 법정 기간 한도로 정확한 것은?", a: ["의뢰된 시간을 기준으로 정확히 72시간", "공휴일을 포함하여 3일 이내", "입원 당일 및 공휴일을 제외하고 3일 이내", "주말 및 공휴일 제외 5일 이내"], cor: 2, exp: "법률 개정으로 응급입원의 기간 산정은 '입원 당일 및 공휴일을 제외한 3일 이내'로 정형화 구축되었습니다." },
+        { cid: 6, t: "정신질환자 응급입원", q: "출동 경찰관이 정신질환의심자를 병원으로 호송 후 「응급입원 의뢰서」를 작성할 때 필수 서명 주체의 조합은?", a: ["의사와 경찰관", "전문의와 정신건강전문요원", "경찰관과 보호의무자", "의사와 보호의무자"], cor: 0, exp: "정신건강복지법 제50조에 따른 응급입원은 발견한 경찰관과 이를 진단한 의사 양측의 공동 동의 서명이 있어야 최종 성립됩니다." },
+        { cid: 6, t: "정신질환자 응급입원", q: "야간/공휴일 정신응급 상황 시 병상 확보 어려움을 해소하고자 시·도경찰청 체계에서 연동·운영하는 전담 지원 팀 명칭은?", a: ["여성청소년 수사팀", "범죄피해자 지원센터", "정신응급 합동·경찰대응팀", "강력범죄 수사대"], cor: 2, exp: "현장 지역경찰의 병상 섭외 부담 경감 및 신속 개입을 위해 광역 지자체 연계형 '정신응급 합동대응팀'이 운용 중입니다." },
+
+        // 7. 현행범체포
+        { cid: 7, t: "현행범 및 긴급체포", q: "다액 50만원 이하의 벌금, 구류, 과료 사건(경미범죄)의 현행범인 체포가 적법하게 인정되는 절대적 필수 요건은?", a: ["도망할 우려가 현저할 때", "범행 증거가 명백할 때", "피의자의 주거가 분명하지 아니한 때", "피의자가 진술을 완강히 거부할 때"], cor: 2, exp: "형사소송법 제214조(경미사건)에 의거하여 50만 원 이하 처벌 사건의 현행범 체포는 '주거불명' 요건이 갖춰져야만 성립합니다." },
+        { cid: 7, t: "현행범 및 긴급체포", q: "다음 중 형사소송법상 준현행범인(현행범인으로 간주) 요건에 부합하지 않는 항목은?", a: ["범인으로 호칭되어 추적되고 있는 사람", "장물이나 범죄에 사용된 명백한 위험물을 소지한 사람", "경찰관의 불심검문에 응해 이미 운전면허증을 교부한 사람", "누구냐고 묻자 신원을 감추고 급격히 도망하려는 사람"], cor: 2, exp: "면허증을 교부하여 신원이 명확히 확보된 자는 주거불명이나 도망의 우려 등 체포의 필요성 요건을 결하므로 준현행범인으로 볼 수 없습니다." },
+        { cid: 7, t: "현행범 및 긴급체포", q: "현행범 체포 시 수갑을 상시 사용하는 순찰 실무 가이드 중 올바른 기술 수칙은?", a: ["피의자의 언행에 상관없이 무조건 뒷수갑 사용이 원칙이다.", "현행범 체포 시 수갑 사용은 원칙적으로 '앞수갑'이며, 도주/폭행 등 급박 사유 시 예외적으로 뒷수갑이 허용된다.", "단순 수갑 사용 시 부상 여부와 상관없이 무조건 물리력 행사보고서를 별지 서식으로 제출해야 한다.", "피의자가 순순히 응하면 순찰차 탑승 시 뒷좌석에 혼자 탑승시킨다."], cor: 1, exp: "비례의 원칙에 따라 수갑은 앞수갑 사용이 기본 표준이며, 뒷수갑은 예외적 위험 상황 시 가동됩니다. 부상이 없을 시 보고서 의무는 면제됩니다." },
+
+        // 8. 긴급체포
+        { cid: 8, t: "현행범 및 긴급체포", q: "폭행죄(법정형 2년 이하 징역)를 범한 범죄 혐의가 명백하고 도망 우려가 큰 자를 영장 없이 긴급체포한 수사 조치의 법리적 적법성은?", a: ["상당성과 긴급성이 충족되므로 완벽히 적법하다.", "사후 영장 발부를 조건으로 예외적 적법성이 인정된다.", "법정형 요건(장기 3년 이상의 형)을 결하였으므로 석방 여부와 관계없이 위법한 불법체포이다.", "피해자가 강력 처벌을 요청하면 적법으로 전환된다."], cor: 2, exp: "긴급체포는 법정형 장기 3년 이상의 죄에 한해 성립하므로, 장기 2년 이하인 일반 폭행죄는 긴급체포 요건 불비로 위법 처분됩니다." },
+        { cid: 8, t: "현행범 및 긴급체포", q: "긴급체포 되었다가 구속영장을 청구하지 않고 해제·석방된 피의자에 대한 재차 신병 확보 법적 수칙은?", a: ["동일한 범죄사실로는 영장 없이는 다시 긴급체포할 수 없다.", "새로운 증거가 없더라도 긴급성만 갖추면 재차 긴급체포가 가능하다.", "석방 즉시 사건을 무조건 내사종결 처리해야 한다.", "검사의 퇴거 제지 명령 불응 시 즉시 긴급체포로 재연행한다."], cor: 0, exp: "긴급체포 후 석방된 자는 법원의 영장(체포/구속영장)을 새로 발부받지 않는 한 동일 범죄사실로 재차 영장 없이 체포할 수 없습니다." },
+        { cid: 8, t: "현행범 및 긴급체포", q: "순찰차를 연행 수단으로 활용해 피의자를 파출소로 호송 배치할 때 올바른 배치 수칙은?", a: ["피의자의 인권보호를 위해 뒷좌석 우측에 혼자 탑승하게 둔다.", "경찰관은 모두 앞좌석에 타고 뒤쪽 안전 격벽 칸막이만 활용한다.", "피의자를 뒷좌석 우측(또는 좌측)에 태우고, 경찰관 1명이 반드시 그 피의자 옆자리인 뒷좌석에 밀착 동승한다.", "다수 연행 시 순찰차 한 대당 최대 5명까지 밀집 호송한다."], cor: 2, exp: "호송 안전 규정상 피의자의 피습 및 자해 차단을 위해 동승 경찰관 1명이 피의자 옆자리인 뒷좌석에 반드시 동승하여 차단 감시해야 합니다." },
+
+        // 9. 압수물 처리
+        { cid: 9, t: "압수물 처리절차", q: "현행범 체포 현장이나 범죄장소에서 소지자 등이 임의로 제출하는 물건을 영장 없이 압수(형소법 제218조)했을 때의 사후 처리 수칙은?", a: ["제출받은 즉시 48시간 이내에 사후 압수영장을 청구해야 한다.", "피의자가 구속되면 사후영장 의무가 소멸하고 불발 시에만 영장을 받는다.", "임의제출물 압수의 경우 강제력이 수반되지 않으므로 사후에 영장을 받을 필요가 없다.", "반드시 판사의 감정처분허가장으로 서류를 소급 보완해야 한다."], cor: 2, exp: "점유자가 자유 의사로 수사기관에 건네는 임의제출물 압수는 강제 처분이 아니므로 사후 압수영장 청구 의무가 전면 면제됩니다." },
+        { cid: 9, t: "압수물 처리절차", q: "KICS(킥스)에서 오프라인 압수 서류 원부를 연동·작성하기 위해 시스템 입력 단계상 가장 먼저 처리해야 할 선행 등록 항목은?", a: ["압수부 등재 등록", "압수물 실물 품목 등록", "압수대상자(피압수자) 인적 등록", "압수목록 교부 확인 등록"], cor: 2, exp: "KICS 프로그램 실무 연동 구조상 시스템 압수 원부를 개설하려면 '압수대상자 인적 등록'이 최우선 매칭되어야 후속 입축력이 가동됩니다." },
+        { cid: 9, t: "압수물 처리절차", q: "디지털 정보저장매체(하드디스크 등) 압수 시 하드카피나 이미징 복제본 반출이 원칙임에도 매체 원본 자체를 봉인 반출할 수 있는 적법 요건은?", a: ["현장 선별 작업 시 시간이 너무 오래 걸릴 것으로 예상될 때", "매체 소유자가 영업 비밀 노출을 우려해 원본 신속 반출을 강력히 요청할 때", "복제본 확보가 물리적·기술적으로 완전히 불가능하거나 극히 곤란적 객관적 사유가 존재할 때", "단속 팀장의 직권 판단 하에 신속 종결이 필요할 때"], cor: 2, exp: "디지털 증거 원본 반출은 복제 획득이 '물리적/기술적으로 불가능하거나 극히 곤란한 예외적 암수 정황'에 한해 엄격히 제한 허용됩니다." },
+
+        // 10. 보이스피싱
+        { cid: 10, t: "보이스피싱 실무", q: "'전기통신금융사기 특별법'에 의거, 즉시 지급정지 의무 조치 연동 대상에서 법적으로 제외되는 사기 수법 유형은?", a: ["검찰 사칭형 대출사기", "신용등급 상향 요구형 대환사기", "중고나라 등 인터넷 재화 공급 가장형 물품거래사기", "자녀 부상 빙자형 메신저피싱 사기"], cor: 2, exp: "특별법상 지급정지는 금융 통신 사기에 한정되므로 재화/공급을 가장한 상거래형 '물품거래 사기'는 지급정지 의무 대상에서 법적으로 제외됩니다." },
+        { cid: 10, t: "보이스피싱 실무", q: "대면편취형 보이스피싱 신고를 받고 현장 인근에 비노출 잠복 중 용의자(수거책)를 발견했을 때 가장 올바른 현장 검거 타이밍은?", a: ["장소에 나타나 서성거리는 순간 신속히 불심검문하여 체포한다.", "피해자와 눈이 마주쳐 인사를 나누는 즉시 앞을 가로막고 검거한다.", "사기죄 기수 입증 및 증거 확보를 위해 피해자로부터 현금이 든 가방을 실제로 교부받아 쥐는 결정적 순간에 현행범 체포한다.", "돈을 전해 받고 택시에 탑승해 도주한 뒤 순찰차로 추격 검거한다."], cor: 2, exp: "성급한 조기 개입은 범죄 실행의 착수 및 기수 입증을 곤란하게 하므로, 현금을 건네받는 명백한 행위 순간을 포착해 현행범 체포하는 것이 수사 정석입니다." },
+        { cid: 10, t: "보이스피싱 실무", q: "보이스피싱 현장 조치 중 피해자가 이미 송금을 완료했다고 할 때, 현장 경찰관이 가장 먼저 취해야 할 골든타임 조치는?", a: ["사건 경위를 상세히 기술한 진술조서 작성", "피해 은행 고객센터 또는 경찰청(112)을 통한 즉각적인 해당 계좌 지급정지 요청", "인근 CCTV 관제센터 연락 및 도주로 확인", "해당 금융감독원에 위법 사실 서면 신고 접수"], cor: 1, exp: "보이스피싱 송금 차단의 골든타임은 지급정지입니다. 피해 사실 확인 즉시 금융기관 또는 112를 통해 신속한 지급정지 조치를 해야 합니다." },
+
+        // 11. 불법체류자
+        { cid: 11, t: "불법체류자 조치", q: "순찰 중 직무수행 과정에서 단순 불법체류 외국인을 발견하여 신병을 확보했을 때 적법한 매뉴얼 처리 수칙은?", a: ["KICS 사건 등록 없이 곧바로 인접 출입국관리사무소에 신병만 구두 인계한다.", "KICS에 출입국관리법 위반으로 사건을 명확히 입력·접수하고, 관할 출입국외국인관서에 통보 후 신병을 공식 인계한다.", "단순 불체자는 경찰관 권한이 없으므로 신고처만 고지하고 즉시 현장 방면한다.", "형사사건이 경합되지 않는 한 경찰 내부망 등록은 일절 생략한다."], cor: 1, exp: "단순 불체자라 하더라도 수사 통계 및 공식 신병 이전을 위해 KICS에 출입국관리법 위반 사건 입력을 완료한 뒤 공식 인계 조치하여야 합니다." },
+        { cid: 11, t: "불법체류자 조치", q: "외국인 불심검문 과정에서 등록증 미소지 및 신원 확인에 불응·거부(제시거부)하는 대상자에 대한 적법한 강제 신병 확보 권한은?", a: ["신원 불명이므로 경직법상 보호실에 24시간 강제 유치한다.", "출입국관리법 위반 혐의로 정당하게 현행범 체포를 집행할 수 있다.", "강제 권한이 없으므로 영문 이름 자진 진술 시까지 현장 대기시킨다.", "지장을 강제로 수첩에 찍어 확인한 뒤 귀가시킨다."], cor: 1, exp: "외국인이 신분증/여권 제시 요구에 명확히 불응·거부하고 신원 확인을 회피할 시 출입국관리법 위반으로 현행범 체포가 가동됩니다." },
+        { cid: 11, t: "불법체류자 조치", q: "불법체류 외국인이 범죄의 '피해자'로 파출소에 방문하여 신고를 접수하고자 할 때, 경찰관의 통보의무 면제제도에 대한 설명 중 옳은 것은?", a: ["불법체류자이므로 피해 사실과 상관없이 즉시 출입국관서에 인적사항을 통보하고 인계해야 한다.", "살인, 강도, 성폭력, 폭행, 상해 등 주요 범죄의 피해자인 경우 출입국관서에 불법체류 사실을 통보할 의무가 면제된다.", "모든 형사 범죄에 대해 통보의무가 면제되므로 경범죄 피해자도 통보하지 않는다.", "피해자구제 제도는 오직 합법 체류자에게만 한정되어 적용된다."], cor: 1, exp: "출입국관리법 위반자라 하더라도 인권 보호와 범죄 피해 구제를 위해 주요 강력범죄, 폭행, 상해 등의 피해자일 경우 경찰관의 통보의무가 면제됩니다." },
+
+        // 12. 가정폭력
+        { cid: 12, t: "가정폭력 신고", q: "가정폭력 신고 현장에서 재발 우려가 현저하여 사법경찰관 직권으로 결정·집행하는 '긴급임시조치'를 정당한 사유 없이 불이행한 가해자에 대한 법정 제재 수칙은?", a: ["가정폭력처벌법 불이행죄로 1년 이하 징역 형사 입건", "법원 법정모독죄 처분 신청", "300만 원 이하의 과태료 처분 부과", "즉시 잠정조치 4호 자동 유치 전환"], cor: 2, exp: "사법경찰관의 긴급임시조치 위반은 형사처벌 사안이 아니며, 법률 제66조에 의거 '300만 원 이하의 과태료' 행정 제재가 부과됩니다." },
+        { cid: 12, t: "가정폭력 신고", q: "가정폭력 처벌법상 명시된 가해자 격리 등의 응급조치 유형 중 경찰관이 가해자를 피해자 동의 없이 이송 인도할 수 있는 기관은?", a: ["가정폭력 전문 상담소", "피해자 전용 보호시설", "중증 치료 목적의 종합 의료기관", "가해자는 응급조치 이송 타기관 인도 대상이 아니다 (피해자가 대상)"], cor: 3, exp: "가정폭력 처벌법상 상담소/보호시설/의료기관 인도 구호 조치의 주체 타겟은 오로지 '피해자'에 한정되며 가해자를 상담소에 강제 인도하는 조항은 없습니다." },
+        { cid: 12, t: "가정폭력 신고", q: "가정폭력 신고를 처리하고 서류를 마감(상황종결)할 때 112시스템 상의 접수 코드가 일반 '위험방지'나 '시비'로 되어있을 경우 올바른 실무 지침은?", a: ["최초 접수 코드는 임의 변경이 불가하므로 그대로 최종 마감한다.", "본청 모니터링 및 여청 사후 콜백 관리를 위해 반드시 112시스템 코드 종별을 '가정폭력'으로 실무 변경 승인 후 종결한다.", "추가 서류 편철 시에만 수기 기록하고 112시스템은 생략한다.", "훈방 사안인 경우는 코드 변경 의무가 자동 면제된다."], cor: 1, exp: "초동 조치 과정에서 가정폭력이 인지되었다면 사후 누적 관리 및 고위험 모니터링 가동을 위해 반드시 '가정폭력' 코드로 변경 후 종결하여야 합니다." },
+
+        // 13. 교제폭력
+        { cid: 13, t: "교제폭력 신고", q: "교제폭력(데이트 폭력) 범주를 규정하는 경찰 실무 지침상 '교제 관계'의 범위에 명시적으로 부합하지 않는 조합은?", a: ["현재 연인 관계로 지속 중인 남녀 관계", "과거 연인 관계였으나 현재는 헤어진 관계", "동성 간의 연인 관계로 교제 중인 관계", "민법상 정식 혼인 신고를 완료하여 법적 법결이 성립된 부부 관계"], cor: 3, exp: "법적 혼인 관계가 성립된 정식 부부나 사실혼 관계는 교제폭력이 아니라 '가정폭력 처벌법'이 우선 적용되는 특수 관계망입니다." },
+        { cid: 13, t: "교제폭력 신고", q: "교제폭력 범죄 현장 임장 처리 시 가정폭력이나 스토킹 범죄와 구별되는 법제적 특성(한계성)에 대한 설명으로 가장 옳은 것은?", a: ["임시조치 및 접근금지 강제 처분이 직권으로 상시 가동된다.", "독립된 별도의 특별법이 제정되어 있지 않아 현장 임시조치 등 강제 피해자 차단 구호에 입법 공백이 존재한다.", "대다수 사건이 반의사불벌죄가 적용되지 않아 무조건 입건해야 한다.", "116 피해자 모니터링 시스템이 자동 연동 작동된다."], cor: 1, exp: "교제폭력은 특별법 공백으로 인해 현장 사법경찰관의 직권 접근금지(긴급임시조치 등) 처분을 발동할 수 없는 입법적 한계가 존재합니다." },
+        { cid: 13, t: "교제폭력 신고", q: "교제폭력 신고를 접수하고 상황을 마감할 때 가해자가 처벌 불원 진술서를 제출하라는 압박을 가해 피해자가 기록 삭제를 요청할 시 올바른 조치는?", a: ["피해자의 자유 의사 권리를 존중하여 시스템 입력 기록 일체를 즉시 영구 삭제한다.", "추후 누적 보복 범죄 증명 및 재신고 시 단서 활용을 위해 처리 결과 요지를 시스템 종결참고사항에 상세히 기록 유지 보존한다.", "팀장 승인 하에 반려 처리한다.", "상담문의 코드로 우회 종결한다."], cor: 1, exp: "관계성 범죄는 사후 추적과 피해 연속성 입증이 생명이므로, 피해자가 당장 원치 않더라도 사건의 실무 처리 요지를 시스템에 명확히 기록·유지해야 합니다." },
+
+        // 14. 아동학대
+        { cid: 14, t: "아동학대 신고", q: "아동학대 현장에서 사법경찰관이 재학대 위험이 매우 급박하여 직권 집행하는 긴급임시조치를 결정했을 때, 사후 법원 청구를 위해 검사에게 임시조치를 신청하여야 하는 법정 제한 시간은?", a: ["결정 직후 12시간 이내", "상황 인계 후 24시간 이내", "조치 결정 시점으로부터 48시간 이내", "현장 임장 마감 후 72시간 이내"], cor: 2, exp: "아동학대 처벌법 제13조에 의거, 사법경찰관이 긴급임시조치를 한 때에는 '48시간 이내'에 검사에게 법원 임시조치 청구를 신청하여야 합니다." },
+        { cid: 14, t: "아동학대 신고", q: "아동학대 신고를 접수했으나 현장 임장 조사 과정에서 피해 아동과 부모가 학대 사실을 완강히 부인하고 오인 신고라 주장할 때 올바른 마감 코드 처리 지침은?", a: ["당사자 쌍방 부인이므로 즉시 '허위오인' 코드로 종결 마감한다.", "아동 안전의 잠재적 위험을 감안하여 시스템에 체크리스트 연동 작성 후 '연장종결(상세 기록)'로 마감 통보한다.", "민사 시비 코드로 우회 종결한다.", "내사종결 기각 처리한다."], cor: 1, exp: "아동 본인 조사의 특성상 부인하더라도 오인이 명백하지 않다면 아동학대체크리스트 편철 및 상세 정황을 기재하는 연장종결 마감이 실무 수칙입니다." },
+        { cid: 14, t: "아동학대 신고", q: "최신 아동학대 실무 매뉴얼 및 대법원 판례 기준상 아동복지법 위반인 '정서적 학대 행위'로 불인정(지도 범위 인정)된 사례는?", a: ["친모가 자녀들이 실시간으로 보는 앞에서 필로폰 마약을 투약하고 환각 상태를 노출한 행위", "사실혼 배우자가 주거지 창문을 전면 손괴하고 강제 침입해 아동이 공포심에 집 밖으로 도망치게 유도한 행위", "아동이 정면으로 지켜보는 앞에서 반려견을 몽둥이로 수차례 잔인하게 때려 학대하는 모습을 노출한 행위", "아동이 식사 예절을 어겼다는 명목으로 식탁에서 격리해 거실 공간에서 따로 식사를 유도 통제한 행위"], cor: 3, exp: "④번 행위는 대법원 판례상 사회통념 범위 내의 일반적이고 경미한 훈육/지도 범주에 부합하므로 정서적 학대 범죄 처벌 대상에 포섭되지 않습니다." }
+    ];
+
+    let masterPool = [];
+    let currentIdx = 0;
+    let score = 0;
+    let timerSeconds = 1200; 
+    let timerInterval = null;
+    let isFinished = false;
+    let selections = [];
+
+    // 개방 시마다 동적 랜덤 재배치 연산
+    function buildRandomExam() {
+        masterPool = [];
+        for (let i = 1; i <= 14; i++) {
+            let categoryQuestions = rawQuestionPool.filter(q => q.cid === i);
+            categoryQuestions.sort(() => Math.random() - 0.5);
+            
+            let countToTake = (i <= 12) ? 3 : 2; 
+            
+            for (let j = 0; j < countToTake && j < categoryQuestions.length; j++) {
+                masterPool.push(categoryQuestions[j]);
+            }
+        }
+        
+        masterPool.sort(() => Math.random() - 0.5);
+        selections = new Array(masterPool.length).fill(null);
+    }
+
+    function startTimer() {
+        if(timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                alert("⏳ 법정 시험 시간(20분)이 만료되었습니다! 답안지가 자동 강제 제출됩니다.");
+                finishQuiz();
+                return;
+            }
+            timerSeconds--;
+            let mins = Math.floor(timerSeconds / 60);
+            let secs = timerSeconds % 60;
+            document.getElementById("timer-display").innerText = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        const currentQuestion = masterPool[currentIdx];
+        document.getElementById("progress").innerText = `문제 ${currentIdx + 1} / ${masterPool.length}`;
+        document.getElementById("type-text").innerText = currentQuestion.t;
+        document.getElementById("question-text").innerText = `${currentIdx + 1}. ${currentQuestion.q}`;
+        
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        
+        currentQuestion.a.forEach((option, i) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            if (selections[currentIdx] === i) btn.classList.add("selected");
+            btn.innerText = `${i + 1}번. ${option}`;
+            
+            if (!isFinished) {
+                btn.onclick = () => {
+                    selections[currentIdx] = i;
+                    loadQuestion();
+                };
+            } else {
+                btn.disabled = true;
+                if (i === currentQuestion.cor) btn.classList.add("correct");
+                if (selections[currentIdx] === i && i !== currentQuestion.cor) btn.classList.add("wrong");
+            }
+            container.appendChild(btn);
+        });
+
+        const panel = document.getElementById("result-panel");
+        if (isFinished) {
+            panel.style.display = "block";
+            const isCorrect = selections[currentIdx] === currentQuestion.cor;
+            if (isCorrect) {
+                panel.className = "result-panel correct-style";
+                document.getElementById("result-title").innerHTML = "🍏 <strong>정답 확인 (적법 처분)</strong>";
+            } else {
+                panel.className = "result-panel wrong-style";
+                document.getElementById("result-title").innerHTML = `🍊 <strong>오답 확인 (정답: ${currentQuestion.cor + 1}번 항목)</strong>`;
+            }
+            document.getElementById("explanation-text").innerText = currentQuestion.exp;
+        } else {
+            panel.style.display = "none";
+        }
+
+        document.getElementById("prev-btn").disabled = currentIdx === 0;
+        document.getElementById("next-btn").disabled = currentIdx === masterPool.length - 1;
+    }
+
+    function nextQuestion() {
+        if (currentIdx < masterPool.length - 1) {
+            currentIdx++;
+            loadQuestion();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            loadQuestion();
+        }
+    }
+
+    function finishQuiz() {
+        if (isFinished) return;
+        clearInterval(timerInterval);
+        isFinished = true;
+        
+        score = 0;
+        masterPool.forEach((item, idx) => {
+            if (selections[idx] === item.cor) score++;
+        });
+
+        document.getElementById("quiz-section").style.display = "none";
+        document.getElementById("score-section").style.display = "block";
+        
+        const finalScore = (score / masterPool.length * 100).toFixed(0);
+        document.getElementById("score-num").innerText = `${finalScore}점`;
+        
+        let comment = "";
+        if (finalScore >= 90) comment = "🚀 대단합니다! 14개 치안 실무 매뉴얼 전 분야에 걸쳐 마스터 수준의 판례 통찰력을 보유하고 계십니다.";
+        else if (finalScore >= 70) comment = "⚖️ 안정적입니다. 일부 관계성 범죄(스토킹/교제폭력) 세부 요건을 보완하시면 고득점 합격권입니다.";
+        else comment = "📁 입법 공백 분류 및 강제 처분 사후 승인 기한(48시간 등) 요지를 중심으로 오답 조서를 재복습해 보세요.";
+        
+        document.getElementById("score-text").innerHTML = `총 40문항 중 <strong>${score}문항</strong>을 맞히셨습니다.<br>${comment}`;
+
+        const reviewList = document.getElementById("review-list");
+        reviewList.innerHTML = "";
+        
+        masterPool.forEach((item, idx) => {
+            if (selections[idx] !== item.cor) {
+                const div = document.createElement("div");
+                div.className = "review-item";
+                div.innerHTML = `
+                    <span style="color:#d90429; font-weight:bold;">[${item.t}]</span> <strong>${item.q}</strong><br>
+                    <span style="color:#4a5568;">선택한 답: ${selections[idx] !== null ? selections[idx] + 1 : "미제출"}번 / <span style="color:#38a169; font-weight:bold;">정답: ${item.cor + 1}번</span></span><br>
+                    <div style="background-color:#f8fafc; padding:8px; margin-top:5px; border-radius:4px; font-size:13.5px; color:#4a5568;">💡 <strong>심사 실무 가이드:</strong> ${item.exp}</div>
+                `;
+                reviewList.appendChild(div);
+            }
+        });
+        
+        if (reviewList.innerHTML === "") {
+            reviewList.innerHTML = "<div style='color:#38a169; font-weight:bold; padding:20px;'>🎉 만점입니다! 틀린 문항이 없어 오답 분석 조서가 발견되지 않았습니다.</div>";
+        }
+    }
+
+    buildRandomExam();
+    startTimer();
+    loadQuestion();
+</script>
+
+</body>
+</html>
